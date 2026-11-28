@@ -1,7 +1,7 @@
 import unittest
 
 from chat.memory import Memory
-from chat.router import classify
+from chat.router import classify, is_exit
 
 
 class TestRouter(unittest.TestCase):
@@ -19,6 +19,16 @@ class TestRouter(unittest.TestCase):
 
     def test_not_exit_when_embedded(self):
         self.assertNotEqual(classify("我不想退出", self.memory), "exit")
+
+    def test_is_exit_helper(self):
+        self.assertTrue(is_exit("退出！"))
+        self.assertTrue(is_exit("再见吧"))
+        self.assertFalse(is_exit("我不想退出"))
+
+    def test_measure_word_self_description_is_not_a_name(self):
+        for text in ("我是一名医生", "我是一位老师", "我是名学生"):
+            with self.subTest(text=text):
+                self.assertEqual(classify(text, self.memory), "fallback")
 
     def test_self_description_is_not_a_name(self):
         for text in ("我是学生", "我是中国人", "我是一个程序员"):

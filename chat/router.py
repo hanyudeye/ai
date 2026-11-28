@@ -1,9 +1,7 @@
 import re
 
-from .memory import looks_like_name
+from .memory import TRAILING_PARTICLES, looks_like_name
 
-
-EXIT_WORDS = {"退出", "exit", "quit", "再见", "拜拜", "bye"}
 
 _EXIT_RE = re.compile(
     r"^(退出|exit|quit|再见|拜拜|bye)\s*[。.!！?？~～呢啊呀吧啦]*$",
@@ -60,7 +58,7 @@ def _is_name_intro(text):
     match = _NAME_INTRO_RE.search(text)
     if not match:
         return False
-    candidate = match.group(1).rstrip("呢啊吗呀嘛吧")
+    candidate = match.group(1).rstrip(TRAILING_PARTICLES)
     return looks_like_name(candidate)
 
 

@@ -21,7 +21,7 @@ def looks_like_name(candidate):
         return False
     if candidate in SELF_DESCRIPTION_WORDS:
         return False
-    if candidate.startswith(("一个", "个")):
+    if candidate.startswith(("一个", "一名", "一位", "个", "名", "位")):
         return False
     if re.fullmatch(r"[\u4e00-\u9fff]{1,4}", candidate):
         return True

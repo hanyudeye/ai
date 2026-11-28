@@ -51,6 +51,13 @@ class TestMemory(unittest.TestCase):
                 self.assertIsNone(memory.extract_name(text))
                 self.assertIsNone(memory.user_name)
 
+    def test_measure_word_self_description_is_not_a_name(self):
+        for text in ("我是一名医生", "我是一位老师", "我是名学生"):
+            with self.subTest(text=text):
+                memory = Memory()
+                self.assertIsNone(memory.extract_name(text))
+                self.assertIsNone(memory.user_name)
+
     def test_simple_name_still_extracted(self):
         memory = Memory()
         self.assertEqual(memory.extract_name("我是小明"), "小明")
