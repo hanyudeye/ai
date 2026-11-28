@@ -129,6 +129,10 @@ class TestJiangsuGeo(unittest.TestCase):
         self.assertIsNone(jiangsu_geo.handle("火星在哪里"))
         self.assertIsNone(jiangsu_geo.handle("时光机在江苏哪里"))
 
+    def test_negated_lists_return_none(self):
+        self.assertIsNone(jiangsu_geo.handle("江苏哪些城市不靠海"))
+        self.assertIsNone(jiangsu_geo.handle("江苏哪些城市不沿江"))
+
 
 if __name__ == "__main__":
     unittest.main()

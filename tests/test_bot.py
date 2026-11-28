@@ -157,6 +157,12 @@ class TestBot(unittest.TestCase):
         bot = Bot()
         self.assertIn("南京", bot.respond("介绍一下南京"))
 
+    def test_bare_knowledge_names(self):
+        bot = Bot()
+        self.assertIn("1879", bot.respond("电灯"))
+        self.assertIn("南京", bot.respond("南京"))
+        self.assertIn("原子能", bot.respond("第三次科技革命"))
+
 
 if __name__ == "__main__":
     unittest.main()

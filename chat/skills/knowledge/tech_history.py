@@ -97,6 +97,19 @@ def _is_bare_event(text, event):
     return text.rstrip("。.!！?？ \t") in names
 
 
+def bare_event_name(text):
+    stripped = text.strip().rstrip("。.!！?？ \t")
+    for event in _events():
+        names = {event["name"], *event.get("aliases", [])}
+        if stripped in names:
+            return event
+    return None
+
+
+def is_bare_event(text):
+    return bare_event_name(text) is not None
+
+
 def handle(text):
     text = text.strip()
     event = _find_event(text)

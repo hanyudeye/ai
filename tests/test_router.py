@@ -106,6 +106,12 @@ class TestRouter(unittest.TestCase):
         self.assertEqual(classify("你好，你现在在哪里", self.memory), "chitchat")
         self.assertEqual(classify("我是苏南", self.memory), "name_intro")
 
+    def test_bare_names_and_third_era(self):
+        self.assertEqual(classify("电灯", self.memory), "knowledge")
+        self.assertEqual(classify("南京", self.memory), "knowledge")
+        self.assertEqual(classify("第三次科技革命", self.memory), "knowledge")
+        self.assertEqual(classify("我喜欢南京", self.memory), "fallback")
+
 
 if __name__ == "__main__":
     unittest.main()

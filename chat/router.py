@@ -1,6 +1,7 @@
 import re
 
 from .memory import looks_like_name, strip_name_candidate
+from .skills.knowledge import is_bare_name
 
 
 _EXIT_RE = re.compile(
@@ -25,7 +26,7 @@ _CHITCHAT_WORDS = (
 _KNOWLEDGE_KEYWORDS = (
     "发明", "发现", "提出", "改良", "创立", "首次",
     "什么时候", "什么时间", "哪一年", "哪年", "何时", "年代",
-    "时间线", "大事记", "科技史", "科技发展", "工业革命",
+    "时间线", "大事记", "科技史", "科技发展", "工业革命", "科技革命",
     "在哪里", "在哪", "位于", "位置", "是哪里", "哪个省", "哪个市", "介绍",
     "哪些", "几座", "几个", "多少个", "省会",
     "接壤", "相邻", "邻省", "沿海", "靠海", "海边", "临海", "沿江", "靠江", "临江",
@@ -96,5 +97,7 @@ def classify(text, memory=None):
     if _is_chitchat(text):
         return "chitchat"
     if _has_knowledge_keyword(text):
+        return "knowledge"
+    if is_bare_name(text):
         return "knowledge"
     return "fallback"
