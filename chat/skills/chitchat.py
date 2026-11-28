@@ -4,10 +4,10 @@ from .. import responses
 
 
 _CHINESE_GREETINGS = ("你好", "您好", "早上好", "晚上好", "嗨", "哈喽")
-_LATIN_GREETINGS = re.compile(r"(?<![a-z])(hi|hello)(?![a-z])")
-_LATIN_THANKS = re.compile(r"(?<![a-z])thanks(?![a-z])")
-_LATIN_FAREWELL = re.compile(r"(?<![a-z])bye(?![a-z])")
-_PARTICLES = set("呀啊呢哦哈嘛吧")
+_LATIN_GREETINGS = re.compile(r"(?<![a-z0-9])(hi|hello)(?![a-z0-9])")
+_LATIN_THANKS = re.compile(r"(?<![a-z0-9])thanks(?![a-z0-9])")
+_LATIN_FAREWELL = re.compile(r"(?<![a-z0-9])(?:goodbye|bye)(?![a-z0-9])")
+_PARTICLES = set("呀啊呢哦哈嘛吧吗")
 _AFTER_OK = set("，。！？!?,、 ~～")
 
 
@@ -24,6 +24,7 @@ def _is_greeting(text, lowered):
 
 
 def handle(text, memory):
+    text = text.strip()
     lowered = text.lower()
     if _is_greeting(text, lowered):
         if memory.user_name:
