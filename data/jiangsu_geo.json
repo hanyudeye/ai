@@ -1,0 +1,24 @@
+{
+  "province": {
+    "name": "江苏省",
+    "capital": "南京",
+    "neighbors": ["山东", "安徽", "浙江", "上海"],
+    "coast": true,
+    "desc": "位于中国东部沿海、长江下游，东临黄海，与山东、安徽、浙江、上海相邻。"
+  },
+  "cities": [
+    {"name": "南京", "aliases": ["南京市"], "region": "苏南", "river": true, "coast": false, "desc": "江苏省会，位于江苏西南部、长江下游。"},
+    {"name": "无锡", "aliases": ["无锡市"], "region": "苏南", "river": true, "coast": false, "desc": "位于江苏南部、太湖北岸。"},
+    {"name": "徐州", "aliases": ["徐州市"], "region": "苏北", "river": false, "coast": false, "desc": "位于江苏西北部，是苏北重要城市。"},
+    {"name": "常州", "aliases": ["常州市"], "region": "苏南", "river": true, "coast": false, "desc": "位于江苏南部、长江下游南岸。"},
+    {"name": "苏州", "aliases": ["苏州市"], "region": "苏南", "river": true, "coast": false, "desc": "位于江苏东南部，东邻上海。"},
+    {"name": "南通", "aliases": ["南通市"], "region": "苏中", "river": true, "coast": true, "desc": "位于长江入海口北岸，东临黄海。"},
+    {"name": "连云港", "aliases": ["连云港市"], "region": "苏北", "river": false, "coast": true, "desc": "位于江苏东北部，东临黄海。"},
+    {"name": "淮安", "aliases": ["淮安市"], "region": "苏北", "river": false, "coast": false, "desc": "位于江苏中北部，淮河下游。"},
+    {"name": "盐城", "aliases": ["盐城市"], "region": "苏北", "river": false, "coast": true, "desc": "位于江苏东部沿海，东临黄海。"},
+    {"name": "扬州", "aliases": ["扬州市"], "region": "苏中", "river": true, "coast": false, "desc": "位于江苏中部，长江下游北岸。"},
+    {"name": "镇江", "aliases": ["镇江市"], "region": "苏南", "river": true, "coast": false, "desc": "位于江苏南部，长江下游南岸。"},
+    {"name": "泰州", "aliases": ["泰州市"], "region": "苏中", "river": true, "coast": false, "desc": "位于江苏中部，长江下游北岸。"},
+    {"name": "宿迁", "aliases": ["宿迁市"], "region": "苏北", "river": false, "coast": false, "desc": "位于江苏北部。"}
+  ]
+}
