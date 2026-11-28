@@ -28,16 +28,37 @@ _CITY_LIST_RE = re.compile(r"地级市|城市|市")
 _NEIGHBOR_RE = re.compile(r"接壤|相邻|邻省|周边省份|和哪些省|邻接")
 _PROVINCE_OF_RE = re.compile(r"哪个省|属于哪个省|哪省|属于什么省")
 _CAPITAL_RE = re.compile(r"省会")
+_DESC_CUE_RE = re.compile(r"在哪里|在哪|位于|介绍|是什么|位置|是哪里|什么样")
+_RELATIVE_RE = re.compile(r"的[东南西北]边")
+
+# 城市名后面允许出现的字符：句末、空白、标点，或常见问句/语法用字。
+_ALLOWED_AFTER = set(
+    "，。！？；：、,.!?;:是 的 和 与 跟 在 靠 沿 属 位 有 哪 什 谁 几 多 吗 呢 啊 呀 到 南 北 中 东 西 省 市"
+)
+_ALLOWED_AFTER.discard(" ")
+
+
+def _has_token(text, name):
+    index = text.find(name)
+    while index != -1:
+        end = index + len(name)
+        after = text[end] if end < len(text) else ""
+        if after == "" or after.isspace() or after in _ALLOWED_AFTER:
+            return True
+        index = text.find(name, index + 1)
+    return False
 
 
 def _find_city(text):
     matches = []
     for city in _cities():
         names = [city["name"], *city.get("aliases", [])]
+        best = 0
         for name in names:
-            if name and name in text:
-                matches.append((len(name), city))
-                break
+            if name and _has_token(text, name):
+                best = max(best, len(name))
+        if best:
+            matches.append((best, city))
     matches.sort(key=lambda item: item[0], reverse=True)
     return matches[0][1] if matches else None
 
@@ -51,6 +72,15 @@ def _find_region(text):
 
 def _city_list(predicate):
     return "、".join(city["name"] for city in _cities() if predicate(city))
+
+
+def _describe(city):
+    return f"{city['name']}：{city['desc']}"
+
+
+def _is_bare_city(text, city):
+    names = {city["name"], *city.get("aliases", [])}
+    return text.rstrip("。.!！?？ \t") in names
 
 
 def handle(text):
@@ -67,6 +97,11 @@ def handle(text):
     if "江苏" in text and _NEIGHBOR_RE.search(text):
         return f"江苏与{'、'.join(_province()['neighbors'])}相邻，东临黄海。"
 
+    if "江苏" in text and _LIST_RE.search(text) and _COAST_RE.search(text) and _RIVER_RE.search(text):
+        coast = _city_list(lambda item: item["coast"])
+        river = _city_list(lambda item: item["river"])
+        return f"江苏的沿海城市有：{coast}；沿江城市有：{river}。"
+
     if "江苏" in text and _LIST_RE.search(text) and _COAST_RE.search(text):
         return f"江苏的沿海城市有：{_city_list(lambda item: item['coast'])}。"
 
@@ -76,7 +111,15 @@ def handle(text):
     if "江苏" in text and _LIST_RE.search(text) and _CITY_LIST_RE.search(text):
         return f"江苏共有 {len(_cities())} 个地级市：{_city_list(lambda item: True)}。"
 
+    if "江苏" in text and _COAST_RE.search(text) and _YES_NO_RE.search(text):
+        if _province()["coast"]:
+            return "是的，江苏东临黄海。"
+        return "不是，江苏不沿海。"
+
     if not city:
+        return None
+
+    if _RELATIVE_RE.search(text):
         return None
 
     if _PROVINCE_OF_RE.search(text):
@@ -102,4 +145,6 @@ def handle(text):
             return f"{'是的' if city['river'] else '不是'}，{city['name']}{reply}。"
         return f"{city['name']}{'沿江' if city['river'] else '不沿江'}。"
 
-    return f"{city['name']}：{city['desc']}"
+    if _DESC_CUE_RE.search(text) or _is_bare_city(text, city):
+        return _describe(city)
+    return None

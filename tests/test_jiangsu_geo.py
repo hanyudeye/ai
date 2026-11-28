@@ -21,6 +21,9 @@ class TestJiangsuGeo(unittest.TestCase):
     def test_city_where(self):
         self.assertIn("南京", jiangsu_geo.handle("南京在哪里"))
 
+    def test_bare_city(self):
+        self.assertIn("南京", jiangsu_geo.handle("南京"))
+
     def test_province_of_city(self):
         self.assertIn("江苏", jiangsu_geo.handle("苏州是哪个省的"))
 
@@ -41,10 +44,40 @@ class TestJiangsuGeo(unittest.TestCase):
     def test_river_yes(self):
         self.assertIn("沿江", jiangsu_geo.handle("南京沿江吗"))
 
+    def test_river_no(self):
+        self.assertIn("不沿江", jiangsu_geo.handle("盐城沿江吗"))
+
+    def test_province_coast(self):
+        self.assertIn("黄海", jiangsu_geo.handle("江苏靠海吗"))
+
+    def test_non_capital_is_not_capital(self):
+        reply = jiangsu_geo.handle("苏州是省会吗")
+        self.assertIn("不是", reply)
+        self.assertIn("南京", reply)
+
     def test_coastal_city_list(self):
         reply = jiangsu_geo.handle("江苏有哪些沿海城市")
         for name in ["连云港", "盐城", "南通"]:
             self.assertIn(name, reply)
+
+    def test_combined_lists(self):
+        reply = jiangsu_geo.handle("江苏有哪些沿海和沿江城市")
+        self.assertIn("连云港", reply)
+        self.assertIn("南京", reply)
+
+    def test_relative_position_returns_none(self):
+        self.assertIsNone(jiangsu_geo.handle("南京在苏州的南边吗"))
+
+    def test_city_compound_hazards(self):
+        for text in [
+            "南京路在哪里",
+            "常州人",
+            "扬州炒饭",
+            "苏州河在哪里",
+            "我喜欢南京",
+            "台州在哪里",
+        ]:
+            self.assertIsNone(jiangsu_geo.handle(text), text)
 
     def test_unknown_returns_none(self):
         self.assertIsNone(jiangsu_geo.handle("火星在哪里"))
