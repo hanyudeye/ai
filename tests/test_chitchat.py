@@ -1,0 +1,43 @@
+import unittest
+
+from chat import responses
+from chat.memory import Memory
+from chat.skills import chitchat, fallback
+
+
+class TestChitchat(unittest.TestCase):
+    def test_greeting_without_name(self):
+        memory = Memory()
+        self.assertIn(chitchat.handle("你好", memory), responses.RESPONSES["greeting"])
+
+    def test_greeting_with_name(self):
+        memory = Memory()
+        memory.remember_name("小明")
+        self.assertIn("小明", chitchat.handle("你好", memory))
+
+    def test_thanks(self):
+        memory = Memory()
+        self.assertIn(chitchat.handle("谢谢你", memory), responses.RESPONSES["thanks"])
+
+    def test_farewell(self):
+        memory = Memory()
+        self.assertIn(chitchat.handle("拜拜", memory), responses.RESPONSES["farewell"])
+
+    def test_unknown_returns_none(self):
+        memory = Memory()
+        self.assertIsNone(chitchat.handle("今天股市怎么样", memory))
+
+
+class TestFallback(unittest.TestCase):
+    def test_fallback_without_name(self):
+        memory = Memory()
+        self.assertIn(fallback.handle("随便说点什么", memory), responses.RESPONSES["fallback"])
+
+    def test_fallback_with_name(self):
+        memory = Memory()
+        memory.remember_name("小明")
+        self.assertIn("小明", fallback.handle("随便说点什么", memory))
+
+
+if __name__ == "__main__":
+    unittest.main()
