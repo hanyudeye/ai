@@ -26,8 +26,7 @@ _YES_NO_RE = re.compile(r"吗|嘛|是不是|属于")
 _LIST_RE = re.compile(r"有哪些|哪些|几座|几个|多少个|多少座|多少")
 _CITY_LIST_RE = re.compile(r"地级市|城市|市")
 _NEIGHBOR_RE = re.compile(r"接壤|相邻|邻省|周边省份|和哪些省|邻接")
-_NEGATED_COAST_RE = re.compile(r"不(?:靠海|沿海|临海)")
-_NEGATED_RIVER_RE = re.compile(r"不(?:沿江|靠江|临江)")
+_NEGATION_MARKERS = ("不", "非", "没")
 _PROVINCE_OF_RE = re.compile(r"哪个省|属于哪个省|哪省|属于什么省")
 _CAPITAL_RE = re.compile(r"省会")
 _DESC_CUE_RE = re.compile(r"在哪里|在哪|位于|介绍|是什么|位置|是哪里|什么样")
@@ -108,8 +107,8 @@ def handle(text):
     if "江苏" in text and _NEIGHBOR_RE.search(text):
         return f"江苏与{'、'.join(_province()['neighbors'])}相邻，东临黄海。"
 
-    if "江苏" in text and _LIST_RE.search(text) and (
-        _NEGATED_COAST_RE.search(text) or _NEGATED_RIVER_RE.search(text)
+    if "江苏" in text and _LIST_RE.search(text) and any(
+        marker in text for marker in _NEGATION_MARKERS
     ):
         return None
 
