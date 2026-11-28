@@ -86,6 +86,25 @@ class TestBot(unittest.TestCase):
         bot._dispatch = lambda intent, text: ""
         self.assertIn(bot.respond("你好"), responses.RESPONSES["fallback"])
 
+    def test_question_mark_self_description_not_name(self):
+        bot = Bot()
+        r = bot.respond("我是动物？")
+        self.assertIsNone(bot.memory.user_name)
+        self.assertIn(r, responses.RESPONSES["fallback"])
+        bot.respond("我是动物?")
+        self.assertIsNone(bot.memory.user_name)
+
+    def test_compound_intro_with_question_keeps_name(self):
+        bot = Bot()
+        bot.respond("我叫小明，猫是动物吗")
+        self.assertEqual(bot.memory.user_name, "小明")
+        self.assertIn("小明", bot.respond("我叫什么"))
+
+    def test_explicit_compound_intro_with_self_question(self):
+        bot = Bot()
+        bot.respond("我的名字是小刚，我是谁")
+        self.assertEqual(bot.memory.user_name, "小刚")
+
 
 if __name__ == "__main__":
     unittest.main()

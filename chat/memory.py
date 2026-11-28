@@ -36,11 +36,12 @@ def looks_like_name(candidate):
 
 class Memory:
     MAX_HISTORY = 20
-    _NAME_PATTERNS = (
+    _EXPLICIT_PATTERNS = (
         re.compile(r"我(?:的名字)?叫\s*([^，。,.!！?？；;：:\s]+)"),
         re.compile(r"我的名字是\s*([^，。,.!！?？；;：:\s]+)"),
-        re.compile(r"我是\s*([^，。,.!！?？；;：:\s]+)"),
     )
+    _SELF_PATTERN = re.compile(r"我是\s*([^，。,.!！?？；;：:\s]+)")
+    _NAME_PATTERNS = _EXPLICIT_PATTERNS + (_SELF_PATTERN,)
 
     def __init__(self):
         self.user_name = None
@@ -54,7 +55,13 @@ class Memory:
             self.user_name = name
 
     def extract_name(self, text):
-        for pattern in self._NAME_PATTERNS:
+        return self._extract_with(self._NAME_PATTERNS, text)
+
+    def extract_explicit_name(self, text):
+        return self._extract_with(self._EXPLICIT_PATTERNS, text)
+
+    def _extract_with(self, patterns, text):
+        for pattern in patterns:
             match = pattern.search(text)
             if not match:
                 continue

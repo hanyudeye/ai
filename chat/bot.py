@@ -26,8 +26,14 @@ class Bot:
         self.memory.add_user(normalized)
         try:
             intent = classify(normalized, self.memory)
-            if intent not in ("knowledge", "name_memory"):
-                self.memory.extract_name(normalized)
+            is_question = normalized.endswith("?")
+            if is_question and intent == "name_intro":
+                intent = "fallback"
+            if not is_question:
+                if intent in ("knowledge", "name_memory"):
+                    self.memory.extract_explicit_name(normalized)
+                else:
+                    self.memory.extract_name(normalized)
             reply = self._dispatch(intent, normalized)
         except Exception:
             reply = None
