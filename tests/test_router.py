@@ -12,6 +12,22 @@ class TestRouter(unittest.TestCase):
         self.assertEqual(classify("退出", self.memory), "exit")
         self.assertEqual(classify("再见", self.memory), "exit")
 
+    def test_exit_variants(self):
+        for text in ("退出！", "再见。", "quit!", "exit!", "再见吧"):
+            with self.subTest(text=text):
+                self.assertEqual(classify(text, self.memory), "exit")
+
+    def test_not_exit_when_embedded(self):
+        self.assertNotEqual(classify("我不想退出", self.memory), "exit")
+
+    def test_self_description_is_not_a_name(self):
+        for text in ("我是学生", "我是中国人", "我是一个程序员"):
+            with self.subTest(text=text):
+                self.assertEqual(classify(text, self.memory), "fallback")
+
+    def test_self_name_is_intro(self):
+        self.assertEqual(classify("我是小明", self.memory), "name_intro")
+
     def test_arithmetic_expression(self):
         self.assertEqual(classify("3+5", self.memory), "arithmetic")
 

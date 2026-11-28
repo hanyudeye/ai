@@ -1,6 +1,35 @@
 import re
 
 
+QUESTION_WORDS = {"谁", "什么", "哪位", "哪儿", "哪里", "啥"}
+QUESTION_PREFIXES = ("谁", "什么", "哪", "啥")
+SELF_DESCRIPTION_WORDS = {
+    "学生", "老师", "同学", "朋友", "中国人", "外国人", "美国人", "英国人",
+    "日本人", "韩国人", "男生", "女生", "男人", "女人", "大人", "小孩",
+    "孩子", "程序员", "工程师", "医生", "护士", "司机", "老板", "员工",
+    "机器人", "人类", "上班族", "打工人", "无聊", "开心", "难过", "高兴",
+    "累了", "饿了", "困了",
+}
+TRAILING_PARTICLES = "呢啊吗呀嘛吧"
+TRAILING_PUNCT = "。.!！?？，,；;：:、…"
+
+
+def looks_like_name(candidate):
+    if not candidate:
+        return False
+    if candidate in QUESTION_WORDS or candidate.startswith(QUESTION_PREFIXES):
+        return False
+    if candidate in SELF_DESCRIPTION_WORDS:
+        return False
+    if candidate.startswith(("一个", "个")):
+        return False
+    if re.fullmatch(r"[\u4e00-\u9fff]{1,4}", candidate):
+        return True
+    if re.fullmatch(r"[A-Za-z][A-Za-z .'\-]{0,19}", candidate):
+        return True
+    return False
+
+
 class Memory:
     MAX_HISTORY = 20
     _NAME_PATTERNS = (
@@ -8,10 +37,6 @@ class Memory:
         re.compile(r"我的名字是\s*([^，。,.!！?？；;：:\s]+)"),
         re.compile(r"我是\s*([^，。,.!！?？；;：:\s]+)"),
     )
-    _QUESTION_WORDS = {"谁", "什么", "哪位", "哪儿", "哪里", "啥"}
-    _QUESTION_PREFIXES = ("谁", "什么", "哪", "啥")
-    _TRAILING_PARTICLES = "呢啊吗呀嘛吧"
-    _TRAILING_PUNCT = "。.!！?？，,；;：:、…"
 
     def __init__(self):
         self.user_name = None
@@ -29,13 +54,9 @@ class Memory:
             match = pattern.search(text)
             if not match:
                 continue
-            candidate = match.group(1).strip().rstrip(self._TRAILING_PUNCT)
-            candidate = candidate.rstrip(self._TRAILING_PARTICLES)
-            if not candidate:
-                continue
-            if candidate in self._QUESTION_WORDS or candidate.startswith(
-                self._QUESTION_PREFIXES
-            ):
+            candidate = match.group(1).strip().rstrip(TRAILING_PUNCT)
+            candidate = candidate.rstrip(TRAILING_PARTICLES)
+            if not looks_like_name(candidate):
                 continue
             self.remember_name(candidate)
             return candidate
