@@ -7,7 +7,9 @@ _CONT_RE = re.compile(r"再\s*(?:乘以|除以|加|减|乘|除)\s*-?\d")
 _DIGIT_RE = re.compile(r"\d")
 _OPERATOR_RE = re.compile(r"[+\-*/×÷]")
 _KNOWLEDGE_QUESTION_RE = re.compile(r"(?:是|属于).+(?:吗|嘛)[?？]?$")
-_NAME_QUESTION_RE = re.compile(r"我叫什么|我的名字|我是谁|你叫什么|你是谁|记得我")
+_NAME_QUESTION_RE = re.compile(
+    r"我叫什么|我叫啥|我的名字(?:是|叫)?(?:什么|啥)|我是谁|你叫什么|你是谁|记得我"
+)
 _NAME_INTRO_RE = re.compile(r"我(?:的名字)?叫\s*\S+|我的名字是\s*\S+|我是\s*\S+")
 _CHITCHAT_WORDS = (
     "你好", "您好", "hi", "hello", "嗨", "早上好", "晚上好", "哈喽",
@@ -30,7 +32,7 @@ def _is_knowledge(text):
         return True
     if "是不是" in text:
         return True
-    if _KNOWLEDGE_QUESTION_RE.search(text) and "吗" in text:
+    if _KNOWLEDGE_QUESTION_RE.search(text):
         return True
     if "属于" in text:
         return True

@@ -31,6 +31,18 @@ class TestRouter(unittest.TestCase):
         self.assertEqual(classify("我叫什么", self.memory), "name_memory")
         self.assertEqual(classify("我是谁", self.memory), "name_memory")
 
+    def test_name_intro_with_my_name(self):
+        self.assertEqual(classify("我的名字叫小明", self.memory), "name_intro")
+        self.assertEqual(classify("我的名字是小明", self.memory), "name_intro")
+
+    def test_name_question_with_my_name(self):
+        self.assertEqual(classify("我的名字是什么", self.memory), "name_memory")
+        self.assertEqual(classify("我的名字叫什么", self.memory), "name_memory")
+
+    def test_knowledge_ma_particle(self):
+        self.assertEqual(classify("猫是动物嘛", self.memory), "knowledge")
+        self.assertEqual(classify("猫是动物嘛？", self.memory), "knowledge")
+
     def test_chitchat(self):
         self.assertEqual(classify("你好", self.memory), "chitchat")
         self.assertEqual(classify("谢谢", self.memory), "chitchat")
