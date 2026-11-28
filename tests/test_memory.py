@@ -44,6 +44,11 @@ class TestMemory(unittest.TestCase):
         memory = Memory()
         self.assertEqual(memory.extract_name("我叫小明，很高兴认识你"), "小明")
 
+    def test_name_capture_strips_trailing_punctuation(self):
+        memory = Memory()
+        self.assertEqual(memory.extract_name("我叫小明…"), "小明")
+        self.assertEqual(memory.extract_name("我是小明、"), "小明")
+
     def test_self_description_is_not_a_name(self):
         for text in ("我是学生", "我是中国人", "我是一个程序员"):
             with self.subTest(text=text):

@@ -14,6 +14,10 @@ TRAILING_PARTICLES = "呢啊吗呀嘛吧"
 TRAILING_PUNCT = "。.!！?？，,；;：:、…"
 
 
+def strip_name_candidate(candidate):
+    return candidate.strip().rstrip(TRAILING_PUNCT).rstrip(TRAILING_PARTICLES)
+
+
 def looks_like_name(candidate):
     if not candidate:
         return False
@@ -54,8 +58,7 @@ class Memory:
             match = pattern.search(text)
             if not match:
                 continue
-            candidate = match.group(1).strip().rstrip(TRAILING_PUNCT)
-            candidate = candidate.rstrip(TRAILING_PARTICLES)
+            candidate = strip_name_candidate(match.group(1))
             if not looks_like_name(candidate):
                 continue
             self.remember_name(candidate)

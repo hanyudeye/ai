@@ -1,6 +1,6 @@
 import re
 
-from .memory import TRAILING_PARTICLES, looks_like_name
+from .memory import looks_like_name, strip_name_candidate
 
 
 _EXIT_RE = re.compile(
@@ -58,7 +58,7 @@ def _is_name_intro(text):
     match = _NAME_INTRO_RE.search(text)
     if not match:
         return False
-    candidate = match.group(1).rstrip(TRAILING_PARTICLES)
+    candidate = strip_name_candidate(match.group(1))
     return looks_like_name(candidate)
 
 
