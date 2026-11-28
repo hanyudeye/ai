@@ -24,9 +24,9 @@ _CHITCHAT_WORDS = (
 )
 _KNOWLEDGE_KEYWORDS = (
     "发明", "发现", "提出", "改良", "创立", "首次",
-    "什么时候", "哪一年", "哪年", "何时", "年代",
+    "什么时候", "什么时间", "哪一年", "哪年", "何时", "年代",
     "时间线", "大事记", "科技史", "科技发展", "工业革命",
-    "在哪里", "在哪", "位于", "位置", "哪个省", "哪个市",
+    "在哪里", "在哪", "位于", "位置", "是哪里", "哪个省", "哪个市", "介绍",
     "哪些", "几座", "几个", "多少个", "省会",
     "接壤", "相邻", "邻省", "沿海", "靠海", "海边", "临海", "沿江", "靠江", "临江",
     "苏南", "苏中", "苏北", "地理", "江苏", "地级市",
@@ -48,7 +48,7 @@ def _is_arithmetic(text):
     return False
 
 
-def _is_knowledge(text):
+def _is_strong_knowledge(text):
     if re.match(r"^(?:什么是|啥是)", text):
         return True
     if "是不是" in text:
@@ -57,6 +57,10 @@ def _is_knowledge(text):
         return True
     if "属于" in text:
         return True
+    return False
+
+
+def _has_knowledge_keyword(text):
     return any(keyword in text for keyword in _KNOWLEDGE_KEYWORDS)
 
 
@@ -83,7 +87,7 @@ def classify(text, memory=None):
         return "exit"
     if _is_arithmetic(text):
         return "arithmetic"
-    if _is_knowledge(text):
+    if _is_strong_knowledge(text):
         return "knowledge"
     if _is_name_question(text):
         return "name_memory"
@@ -91,4 +95,6 @@ def classify(text, memory=None):
         return "name_intro"
     if _is_chitchat(text):
         return "chitchat"
+    if _has_knowledge_keyword(text):
+        return "knowledge"
     return "fallback"

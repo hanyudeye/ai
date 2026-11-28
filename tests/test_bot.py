@@ -149,6 +149,14 @@ class TestBot(unittest.TestCase):
         bot = Bot()
         self.assertIn(bot.respond("谁发明了时光机"), responses.RESPONSES["fallback"])
 
+    def test_river_with_strong_question(self):
+        bot = Bot()
+        self.assertIn("沿江", bot.respond("南京在长江边吗"))
+
+    def test_intro_cue(self):
+        bot = Bot()
+        self.assertIn("南京", bot.respond("介绍一下南京"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -95,9 +95,16 @@ class TestRouter(unittest.TestCase):
             "连云港靠海吗",
             "江苏和哪些省接壤",
             "先有电话还是先有电灯",
+            "南京在长江边吗",
+            "介绍一下南京",
+            "电灯什么时间发明的",
         ]
         for text in cases:
             self.assertEqual(classify(text, self.memory), "knowledge", text)
+
+    def test_keyword_does_not_hijack_name_or_chitchat(self):
+        self.assertEqual(classify("你好，你现在在哪里", self.memory), "chitchat")
+        self.assertEqual(classify("我是苏南", self.memory), "name_intro")
 
 
 if __name__ == "__main__":
