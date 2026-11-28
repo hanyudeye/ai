@@ -1,0 +1,43 @@
+import unittest
+
+from chat.memory import Memory
+from chat.router import classify
+
+
+class TestRouter(unittest.TestCase):
+    def setUp(self):
+        self.memory = Memory()
+
+    def test_exit(self):
+        self.assertEqual(classify("退出", self.memory), "exit")
+        self.assertEqual(classify("再见", self.memory), "exit")
+
+    def test_arithmetic_expression(self):
+        self.assertEqual(classify("3+5", self.memory), "arithmetic")
+
+    def test_arithmetic_continuation(self):
+        self.assertEqual(classify("再加2", self.memory), "arithmetic")
+
+    def test_knowledge_yes_no(self):
+        self.assertEqual(classify("猫是动物吗", self.memory), "knowledge")
+
+    def test_knowledge_what_is(self):
+        self.assertEqual(classify("什么是太阳", self.memory), "knowledge")
+
+    def test_name_intro(self):
+        self.assertEqual(classify("我叫小明", self.memory), "name_intro")
+
+    def test_name_question(self):
+        self.assertEqual(classify("我叫什么", self.memory), "name_memory")
+        self.assertEqual(classify("我是谁", self.memory), "name_memory")
+
+    def test_chitchat(self):
+        self.assertEqual(classify("你好", self.memory), "chitchat")
+        self.assertEqual(classify("谢谢", self.memory), "chitchat")
+
+    def test_fallback(self):
+        self.assertEqual(classify("宇宙的终极答案是什么", self.memory), "fallback")
+
+
+if __name__ == "__main__":
+    unittest.main()
