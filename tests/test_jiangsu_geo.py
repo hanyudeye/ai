@@ -79,6 +79,37 @@ class TestJiangsuGeo(unittest.TestCase):
         ]:
             self.assertIsNone(jiangsu_geo.handle(text), text)
 
+    def test_directional_place_compounds(self):
+        for text in [
+            "南京南站在哪里",
+            "南京东路在哪里",
+            "苏州北站在哪里",
+            "南京中山陵在哪里",
+        ]:
+            self.assertIsNone(jiangsu_geo.handle(text), text)
+
+    def test_region_collision_with_jiangsu(self):
+        reply = jiangsu_geo.handle("江苏南京在哪里")
+        self.assertIn("南京", reply)
+        self.assertNotIn("属于苏南", reply)
+        reply = jiangsu_geo.handle("江苏南通在哪里")
+        self.assertIn("南通", reply)
+        self.assertNotIn("属于苏中", reply)
+
+    def test_relative_position_without_de(self):
+        self.assertIsNone(jiangsu_geo.handle("南京在苏州南边吗"))
+        self.assertIsNone(jiangsu_geo.handle("徐州在南京北边吗"))
+
+    def test_region_still_works(self):
+        self.assertIn("苏南", jiangsu_geo.handle("南京在江苏南部吗"))
+
+    def test_river_synonyms(self):
+        self.assertIn("沿江", jiangsu_geo.handle("南通靠江吗"))
+        self.assertIn("沿江", jiangsu_geo.handle("南京临江吗"))
+
+    def test_city_belongs_to_jiangsu(self):
+        self.assertIn("江苏", jiangsu_geo.handle("苏州属于江苏吗"))
+
     def test_unknown_returns_none(self):
         self.assertIsNone(jiangsu_geo.handle("火星在哪里"))
         self.assertIsNone(jiangsu_geo.handle("时光机在江苏哪里"))

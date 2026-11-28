@@ -21,7 +21,7 @@ _REGION_WORDS = (
     ("苏北", "苏北"), ("北部", "苏北"), ("北边", "苏北"), ("偏北", "苏北"),
 )
 _COAST_RE = re.compile(r"靠海|沿海|海边|临海")
-_RIVER_RE = re.compile(r"沿江|长江")
+_RIVER_RE = re.compile(r"沿江|长江|靠江|临江")
 _YES_NO_RE = re.compile(r"吗|嘛|是不是|属于")
 _LIST_RE = re.compile(r"有哪些|哪些|几座|几个|多少个|多少座|多少")
 _CITY_LIST_RE = re.compile(r"地级市|城市|市")
@@ -29,11 +29,11 @@ _NEIGHBOR_RE = re.compile(r"接壤|相邻|邻省|周边省份|和哪些省|邻�
 _PROVINCE_OF_RE = re.compile(r"哪个省|属于哪个省|哪省|属于什么省")
 _CAPITAL_RE = re.compile(r"省会")
 _DESC_CUE_RE = re.compile(r"在哪里|在哪|位于|介绍|是什么|位置|是哪里|什么样")
-_RELATIVE_RE = re.compile(r"的[东南西北]边")
+_RELATIVE_RE = re.compile(r"在.+[东南西北]边")
 
 # 城市名后面允许出现的字符：句末、空白、标点，或常见问句/语法用字。
 _ALLOWED_AFTER = set(
-    "，。！？；：、,.!?;:是 的 和 与 跟 在 靠 沿 属 位 有 哪 什 谁 几 多 吗 呢 啊 呀 到 南 北 中 东 西 省 市"
+    "，。！？；：、,.!?;:是 的 和 与 跟 在 靠 临 沿 属 位 有 哪 什 谁 几 多 吗 呢 啊 呀 到 省 市"
 )
 _ALLOWED_AFTER.discard(" ")
 
@@ -125,7 +125,7 @@ def handle(text):
     if _PROVINCE_OF_RE.search(text):
         return f"{city['name']}属于江苏省。"
 
-    region = _find_region(text)
+    region = _find_region(text.replace("江苏", ""))
     if region:
         if _YES_NO_RE.search(text):
             if city["region"] == region:
@@ -144,6 +144,9 @@ def handle(text):
             reply = "沿江" if city["river"] else "不沿江"
             return f"{'是的' if city['river'] else '不是'}，{city['name']}{reply}。"
         return f"{city['name']}{'沿江' if city['river'] else '不沿江'}。"
+
+    if "江苏" in text and _YES_NO_RE.search(text):
+        return f"是的，{city['name']}属于江苏省。"
 
     if _DESC_CUE_RE.search(text) or _is_bare_city(text, city):
         return _describe(city)
