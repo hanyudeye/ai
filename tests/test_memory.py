@@ -20,6 +20,30 @@ class TestMemory(unittest.TestCase):
         self.assertIsNone(memory.extract_name("我叫什么"))
         self.assertIsNone(memory.user_name)
 
+    def test_extract_name_all_forms(self):
+        cases = {
+            "我叫小明": "小明",
+            "我的名字叫小刚": "小刚",
+            "我的名字是小刚": "小刚",
+            "我是小红": "小红",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                memory = Memory()
+                self.assertEqual(memory.extract_name(text), expected)
+                self.assertEqual(memory.user_name, expected)
+
+    def test_particle_questions_are_not_names(self):
+        for text in ("我是谁啊", "我叫什么呢", "我的名字是啥"):
+            with self.subTest(text=text):
+                memory = Memory()
+                self.assertIsNone(memory.extract_name(text))
+                self.assertIsNone(memory.user_name)
+
+    def test_name_capture_stops_at_clause_boundary(self):
+        memory = Memory()
+        self.assertEqual(memory.extract_name("我叫小明，很高兴认识你"), "小明")
+
     def test_remember_name_directly(self):
         memory = Memory()
         memory.remember_name("小红")
