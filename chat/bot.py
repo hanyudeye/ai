@@ -24,9 +24,10 @@ class Bot:
             return ""
         normalized = normalized[:500]
         self.memory.add_user(normalized)
-        self.memory.extract_name(normalized)
-        intent = classify(normalized, self.memory)
         try:
+            intent = classify(normalized, self.memory)
+            if intent not in ("knowledge", "name_memory"):
+                self.memory.extract_name(normalized)
             reply = self._dispatch(intent, normalized)
         except Exception:
             reply = None

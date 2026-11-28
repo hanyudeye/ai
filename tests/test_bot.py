@@ -41,6 +41,51 @@ class TestBot(unittest.TestCase):
         self.assertEqual(bot.memory.history[-2][0], "user")
         self.assertEqual(bot.memory.history[-1][0], "ai")
 
+    def test_self_question_does_not_store_name(self):
+        bot = Bot()
+        r = bot.respond("我是动物吗")
+        self.assertIsNone(bot.memory.user_name)
+        self.assertIn(r, responses.RESPONSES["fallback"])
+
+    def test_question_does_not_store_name(self):
+        bot = Bot()
+        r = bot.respond("我是不是小明")
+        self.assertIsNone(bot.memory.user_name)
+        self.assertIn(r, responses.RESPONSES["fallback"])
+
+    def test_no_name_after_question(self):
+        bot = Bot()
+        bot.respond("我是动物吗")
+        self.assertIn("还没告诉我", bot.respond("我叫什么"))
+
+    def test_name_still_stored_on_intro(self):
+        bot = Bot()
+        bot.respond("我叫小明")
+        self.assertEqual(bot.memory.user_name, "小明")
+        self.assertIn("小明", bot.respond("我叫什么"))
+
+    def test_normalize_fullwidth_and_symbols(self):
+        bot = Bot()
+        self.assertEqual(bot.respond("３＋５"), "3 + 5 = 8")
+        self.assertEqual(bot.respond("3×4"), "3 * 4 = 12")
+        self.assertEqual(bot.respond("8÷2"), "8 / 2 = 4")
+        self.assertEqual(bot.respond("3—1"), "3 - 1 = 2")
+
+    def test_long_input_capped(self):
+        bot = Bot()
+        bot.respond("啊" * 600)
+        self.assertEqual(len(bot.memory.history[-2][1]), 500)
+
+    def test_dispatch_exception_falls_back(self):
+        bot = Bot()
+        bot._dispatch = lambda intent, text: (_ for _ in ()).throw(RuntimeError("x"))
+        self.assertIn(bot.respond("你好"), responses.RESPONSES["fallback"])
+
+    def test_empty_dispatch_reply_falls_back(self):
+        bot = Bot()
+        bot._dispatch = lambda intent, text: ""
+        self.assertIn(bot.respond("你好"), responses.RESPONSES["fallback"])
+
 
 if __name__ == "__main__":
     unittest.main()
