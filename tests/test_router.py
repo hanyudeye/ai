@@ -85,6 +85,20 @@ class TestRouter(unittest.TestCase):
     def test_fallback(self):
         self.assertEqual(classify("宇宙的终极答案是什么", self.memory), "fallback")
 
+    def test_new_knowledge_questions(self):
+        cases = [
+            "谁发明了电灯",
+            "电灯什么时候发明的",
+            "南京在哪里",
+            "江苏有哪些地级市",
+            "苏州在苏南吗",
+            "连云港靠海吗",
+            "江苏和哪些省接壤",
+            "先有电话还是先有电灯",
+        ]
+        for text in cases:
+            self.assertEqual(classify(text, self.memory), "knowledge", text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -132,6 +132,23 @@ class TestBot(unittest.TestCase):
         r = bot.respond("你的名字是什么")
         self.assertIn("小呆", r)
 
+    def test_tech_history_flow(self):
+        bot = Bot()
+        self.assertIn("爱迪生", bot.respond("谁发明了电灯"))
+        self.assertIn("1879", bot.respond("电灯是什么时候发明的"))
+
+    def test_jiangsu_geo_flow(self):
+        bot = Bot()
+        self.assertIn("南京", bot.respond("江苏省会在哪"))
+        reply = bot.respond("江苏有哪些地级市")
+        self.assertIn("南京", reply)
+        self.assertIn("苏州", reply)
+        self.assertIn("苏南", bot.respond("苏州在苏南吗"))
+
+    def test_unknown_knowledge_falls_back(self):
+        bot = Bot()
+        self.assertIn(bot.respond("谁发明了时光机"), responses.RESPONSES["fallback"])
+
 
 if __name__ == "__main__":
     unittest.main()
