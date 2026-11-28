@@ -27,6 +27,28 @@ class TestChitchat(unittest.TestCase):
         memory = Memory()
         self.assertIsNone(chitchat.handle("今天股市怎么样", memory))
 
+    def test_latin_substring_is_not_greeting(self):
+        memory = Memory()
+        self.assertIsNone(chitchat.handle("this is a test", memory))
+
+    def test_think_is_not_greeting(self):
+        memory = Memory()
+        self.assertIsNone(chitchat.handle("I think so", memory))
+
+    def test_chinese_greeting_followed_by_other_text_is_not_greeting(self):
+        memory = Memory()
+        self.assertIsNone(chitchat.handle("你好像不太开心", memory))
+        self.assertIsNone(chitchat.handle("你好厉害", memory))
+
+    def test_latin_greeting_is_case_insensitive(self):
+        memory = Memory()
+        self.assertIn(chitchat.handle("Hi", memory), responses.RESPONSES["greeting"])
+        self.assertIn(chitchat.handle("HELLO", memory), responses.RESPONSES["greeting"])
+
+    def test_chinese_greeting_with_particle(self):
+        memory = Memory()
+        self.assertIn(chitchat.handle("你好呀", memory), responses.RESPONSES["greeting"])
+
 
 class TestFallback(unittest.TestCase):
     def test_fallback_without_name(self):
