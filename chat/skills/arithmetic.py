@@ -10,6 +10,7 @@ class ArithmeticError(ValueError):
 _TOKEN_RE = re.compile(r"\s*(\d+\.?\d*|\.\d+|[+\-*/()])")
 _CONT_RE = re.compile(r"再\s*(乘以|除以|加|减|乘|除)\s*(-?\d+(?:\.\d+)?)")
 _OP_MAP = {"加": "+", "减": "-", "乘": "*", "乘以": "*", "除": "/", "除以": "/"}
+_DIVIDE_BY_ZERO = "0 不能做除数哦"
 _STRIP_WORDS = (
     "请", "帮我", "计算", "算一下", "算算",
     "等于多少", "等于几", "是多少", "等于", "=", "?", "？",
@@ -69,7 +70,7 @@ class _Parser:
                 value = value * rhs
             else:
                 if rhs == 0:
-                    raise ZeroDivisionError("0 不能做除数哦")
+                    raise ZeroDivisionError(_DIVIDE_BY_ZERO)
                 value = value / rhs
         return value
 
@@ -96,9 +97,13 @@ class _Parser:
 
 
 def format_number(value):
-    if float(value).is_integer():
+    value = float(value)
+    if value.is_integer():
         return str(int(value))
-    return f"{value:g}"
+    text = f"{value:.15f}".rstrip("0").rstrip(".")
+    if text in ("", "-0"):
+        text = "0"
+    return text
 
 
 def evaluate(expr):
@@ -122,7 +127,7 @@ def _compute(base, op, num, base_text, num_text, memory):
         value = base * num
     else:
         if num == 0:
-            return "0 不能做除数哦"
+            return _DIVIDE_BY_ZERO
         value = base / num
     memory.last_number = value
     return f"{base_text} {op} {num_text} = {format_number(value)}"
@@ -152,7 +157,7 @@ def handle(text, memory):
     try:
         value = evaluate(expr)
     except ZeroDivisionError:
-        return "0 不能做除数哦"
+        return _DIVIDE_BY_ZERO
     except ArithmeticError:
         return responses.pick("arithmetic_hint")
     memory.last_number = value

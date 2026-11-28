@@ -23,6 +23,35 @@ class TestArithmeticEvaluate(unittest.TestCase):
         with self.assertRaises(arithmetic.ArithmeticError):
             arithmetic.evaluate("abc")
 
+    def test_unary_on_rhs(self):
+        self.assertEqual(arithmetic.evaluate("2*-3"), -6)
+
+    def test_unary_on_parentheses(self):
+        self.assertEqual(arithmetic.evaluate("-(3+4)"), -7)
+
+    def test_whitespace(self):
+        self.assertEqual(arithmetic.evaluate("3 + 5"), 8)
+
+    def test_missing_closing_paren(self):
+        with self.assertRaises(arithmetic.ArithmeticError):
+            arithmetic.evaluate("(3+4")
+
+    def test_unexpected_closing_paren(self):
+        with self.assertRaises(arithmetic.ArithmeticError):
+            arithmetic.evaluate("3+4)")
+
+    def test_multiple_numbers_without_operator(self):
+        with self.assertRaises(arithmetic.ArithmeticError):
+            arithmetic.evaluate("2 3")
+
+
+class TestArithmeticFormatNumber(unittest.TestCase):
+    def test_large_decimal_not_scientific(self):
+        self.assertEqual(arithmetic.format_number(1000000.5), "1000000.5")
+
+    def test_small_decimal_not_scientific(self):
+        self.assertEqual(arithmetic.format_number(0.00001), "0.00001")
+
 
 class TestArithmeticHandle(unittest.TestCase):
     def test_simple_expression(self):
@@ -57,6 +86,19 @@ class TestArithmeticHandle(unittest.TestCase):
     def test_invalid_returns_hint(self):
         memory = Memory()
         self.assertIn(arithmetic.handle("你好啊", memory), responses.RESPONSES["arithmetic_hint"])
+
+    def test_large_decimal_handle(self):
+        memory = Memory()
+        self.assertEqual(
+            arithmetic.handle("1000000.5+0", memory),
+            "1000000.5 + 0 = 1000000.5",
+        )
+
+    def test_continuation_division_by_zero(self):
+        memory = Memory()
+        arithmetic.handle("2+2", memory)
+        self.assertEqual(arithmetic.handle("再除以0", memory), "0 不能做除数哦")
+        self.assertEqual(memory.last_number, 4)
 
 
 if __name__ == "__main__":
