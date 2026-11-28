@@ -21,17 +21,23 @@ _APPEARANCE_RE = re.compile(
 _YEAR_RE = re.compile(r"什么时候|哪一年|哪年|何时|什么年代|什么时间")
 _WHAT_IS_RE = re.compile(r"^(?:什么是|啥是)\s*(.+?)[?？]?$")
 _COMPARE_RE = re.compile(r"先有|哪个先|哪个早|谁更早|更早|早于|晚于|先后")
-_TIMELINE_RE = re.compile(r"时间线|大事记|科技史|科技发展史|有哪些大事|发展历程")
+_TIMELINE_RE = re.compile(r"时间线|大事记|科技发展史|有哪些大事")
 _INVENTOR_LOOKUP_RE = re.compile(r"发明了什么|发明了哪些|有什么发明|发明过什么|的发明")
-_COMPOUND_SUFFIXES = set("亭场站线票费卡厂店")
 _INVENTOR_COMPOUNDS = ("诺贝尔",)
 
+# 事件/发明者名称后面允许出现的字符：句末、空白、标点，或常见问句/语法用字。
+_ALLOWED_AFTER = set(
+    "，。！？；：、,.!?;:是 的 和 与 跟 还 哪 什 谁 何 时 发 提 改 创 出 被 吗 呢 啊 呀 有 在 于 比 更 先 晚 早 到"
+)
+_ALLOWED_AFTER.discard(" ")
 
-def _has_event_token(text, name):
+
+def _has_token(text, name):
     index = text.find(name)
     while index != -1:
-        after = text[index + len(name)] if index + len(name) < len(text) else ""
-        if after not in _COMPOUND_SUFFIXES:
+        end = index + len(name)
+        after = text[end] if end < len(text) else ""
+        if after == "" or after.isspace() or after in _ALLOWED_AFTER:
             return True
         index = text.find(name, index + 1)
     return False
@@ -41,7 +47,7 @@ def _event_matches(text):
     matched = []
     for event in _events():
         names = [event["name"], *event.get("aliases", [])]
-        if any(name and _has_event_token(text, name) for name in names):
+        if any(name and _has_token(text, name) for name in names):
             matched.append(event)
     return matched
 
@@ -62,7 +68,7 @@ def _inventor_events(text):
     hits = []
     for event in _events():
         inventor = event.get("inventor", "")
-        if inventor and inventor in cleaned:
+        if inventor and _has_token(cleaned, inventor):
             hits.append(event)
     return hits
 
@@ -80,6 +86,15 @@ def _timeline():
         for event in sorted(_events(), key=lambda item: item["year"])
     ]
     return "科技发展史大事记：\n" + "\n".join(lines)
+
+
+def _describe(event):
+    return f"{event['name']}：{_year_text(event)}，{event['inventor']}。{event['desc']}"
+
+
+def _is_bare_event(text, event):
+    names = {event["name"], *event.get("aliases", [])}
+    return text.rstrip("。.!！?？ \t") in names
 
 
 def handle(text):
@@ -128,7 +143,8 @@ def handle(text):
             return entity_event["desc"]
         return None
 
-    if not event:
-        return None
-
-    return f"{event['name']}：{_year_text(event)}，{event['inventor']}。{event['desc']}"
+    if event and ("是什么" in text or "介绍" in text or "讲讲" in text):
+        return _describe(event)
+    if event and _is_bare_event(text, event):
+        return _describe(event)
+    return None

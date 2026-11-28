@@ -38,8 +38,15 @@ class TestTechHistory(unittest.TestCase):
         self.assertIn("1879", reply)
         self.assertNotIn("大事记", reply)
 
+    def test_timeline_requires_explicit_intent(self):
+        self.assertIsNone(tech_history.handle("公司发展历程"))
+        self.assertIsNone(tech_history.handle("科技史中原子弹是谁发明的"))
+
     def test_what_is(self):
         self.assertIn("白炽灯", tech_history.handle("什么是电灯"))
+
+    def test_desc_question(self):
+        self.assertIn("白炽灯", tech_history.handle("电灯是什么"))
 
     def test_bare_event(self):
         self.assertIn("1879", tech_history.handle("电灯"))
@@ -49,8 +56,18 @@ class TestTechHistory(unittest.TestCase):
 
     def test_compound_words_are_not_events(self):
         self.assertIsNone(tech_history.handle("电话亭是谁发明的"))
+        self.assertIsNone(tech_history.handle("电话簿是谁发明的"))
+        self.assertIsNone(tech_history.handle("电话簿怎么查"))
         self.assertIsNone(tech_history.handle("谁发明了飞机场"))
         self.assertIsNone(tech_history.handle("汽车站怎么走"))
+        self.assertIsNone(tech_history.handle("火药味是什么"))
+        self.assertIsNone(tech_history.handle("计算机科学是什么"))
+        self.assertIsNone(tech_history.handle("蒸汽机车是谁发明的"))
+
+    def test_unrelated_sentence_is_not_answered(self):
+        self.assertIsNone(tech_history.handle("我爱电灯"))
+
+    def test_inventor_compound(self):
         self.assertIsNone(tech_history.handle("诺贝尔发明了什么"))
 
     def test_unknown_returns_none(self):
