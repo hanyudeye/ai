@@ -1,3 +1,4 @@
+from . import tech_history
 from .basic import (
     CATEGORY_PARENT,
     FACTS,
@@ -9,4 +10,8 @@ from .basic import handle as _basic_handle
 
 
 def handle(text):
-    return _basic_handle(text)
+    for skill in (_basic_handle, tech_history.handle):
+        reply = skill(text)
+        if reply:
+            return reply
+    return None
