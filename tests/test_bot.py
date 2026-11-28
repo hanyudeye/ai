@@ -105,6 +105,33 @@ class TestBot(unittest.TestCase):
         bot.respond("我的名字是小刚，我是谁")
         self.assertEqual(bot.memory.user_name, "小刚")
 
+    def test_question_mark_intro_still_stores_name(self):
+        bot = Bot()
+        r = bot.respond("我叫小明？")
+        self.assertEqual(bot.memory.user_name, "小明")
+        self.assertIn("小明", r)
+
+    def test_intro_with_question_suffix(self):
+        bot = Bot()
+        bot.respond("我叫小明，你呢？")
+        self.assertEqual(bot.memory.user_name, "小明")
+
+    def test_my_name_is_with_question(self):
+        bot = Bot()
+        bot.respond("我的名字是小明？")
+        self.assertEqual(bot.memory.user_name, "小明")
+
+    def test_question_mark_self_description_still_not_name(self):
+        bot = Bot()
+        r = bot.respond("我是动物？")
+        self.assertIsNone(bot.memory.user_name)
+        self.assertIn(r, responses.RESPONSES["fallback"])
+
+    def test_your_name_question(self):
+        bot = Bot()
+        r = bot.respond("你的名字是什么")
+        self.assertIn("小呆", r)
+
 
 if __name__ == "__main__":
     unittest.main()

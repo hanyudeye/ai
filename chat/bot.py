@@ -27,13 +27,14 @@ class Bot:
         try:
             intent = classify(normalized, self.memory)
             is_question = normalized.endswith("?")
-            if is_question and intent == "name_intro":
-                intent = "fallback"
-            if not is_question:
-                if intent in ("knowledge", "name_memory"):
-                    self.memory.extract_explicit_name(normalized)
-                else:
-                    self.memory.extract_name(normalized)
+            if is_question:
+                extracted = self.memory.extract_explicit_name(normalized)
+                if intent == "name_intro" and not extracted:
+                    intent = "fallback"
+            elif intent in ("knowledge", "name_memory"):
+                self.memory.extract_explicit_name(normalized)
+            else:
+                self.memory.extract_name(normalized)
             reply = self._dispatch(intent, normalized)
         except Exception:
             reply = None

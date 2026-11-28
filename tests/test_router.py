@@ -57,6 +57,10 @@ class TestRouter(unittest.TestCase):
         self.assertEqual(classify("我叫什么", self.memory), "name_memory")
         self.assertEqual(classify("我是谁", self.memory), "name_memory")
 
+    def test_your_name_question(self):
+        self.assertEqual(classify("你的名字是什么", self.memory), "name_memory")
+        self.assertEqual(classify("你的名字", self.memory), "name_memory")
+
     def test_name_intro_with_my_name(self):
         self.assertEqual(classify("我的名字叫小明", self.memory), "name_intro")
         self.assertEqual(classify("我的名字是小明", self.memory), "name_intro")

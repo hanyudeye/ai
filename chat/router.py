@@ -13,7 +13,7 @@ _DIGIT_RE = re.compile(r"\d")
 _OPERATOR_RE = re.compile(r"[+\-*/×÷]")
 _KNOWLEDGE_QUESTION_RE = re.compile(r"(?:是|属于).+(?:吗|嘛)[?？]?$")
 _NAME_QUESTION_RE = re.compile(
-    r"我叫什么|我叫啥|我的名字(?:是|叫)?(?:什么|啥)|我是谁|你叫什么|你是谁|记得我"
+    r"我叫什么|我叫啥|我的名字(?:是|叫)?(?:什么|啥)|我是谁|你叫什么|你是谁|你的名字|记得我"
 )
 _NAME_INTRO_RE = re.compile(
     r"(?:我的名字是|我的名字叫|我叫|我是)\s*([^，。,.!！?？；;：:\s]+)"
