@@ -9,14 +9,21 @@ FACTS = {
     "苹果": {"category": "水果", "desc": "一种常见的水果，红红甜甜的"},
     "香蕉": {"category": "水果", "desc": "黄色的水果，弯弯的"},
     "西瓜": {"category": "水果", "desc": "夏天吃的大水果，里面红红的"},
-    "太阳": {"category": "天体", "desc": "离我们最近的恒星，白天发光发热"},
+    "太阳": {"category": "恒星", "desc": "离我们最近的恒星，白天发光发热"},
     "月亮": {"category": "天体", "desc": "地球的卫星，晚上挂在天上"},
     "地球": {"category": "天体", "desc": "我们生活的星球"},
 }
 
 CATEGORY_PARENT = {
     "水果": "植物",
+    "恒星": "天体",
 }
+
+KNOWN_CATEGORIES = (
+    {fact["category"] for fact in FACTS.values()}
+    | set(CATEGORY_PARENT)
+    | set(CATEGORY_PARENT.values())
+)
 
 
 def category_chain(category):
@@ -53,6 +60,9 @@ def handle(text):
 
     entity = match.group(1).strip()
     target = match.group(2).strip()
+    target = re.sub(r"[呢啊吗呀嘛吧]+$", "", target).strip()
+    if target not in KNOWN_CATEGORIES:
+        return None
     result = is_a(entity, target)
     if result is None:
         return None

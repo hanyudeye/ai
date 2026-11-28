@@ -32,6 +32,24 @@ class TestKnowledge(unittest.TestCase):
         self.assertIsNone(knowledge.handle("火星是动物吗"))
         self.assertIsNone(knowledge.handle("什么是火星"))
 
+    def test_non_knowledge_question_returns_none(self):
+        self.assertIsNone(knowledge.handle("苹果是不是很好吃"))
+
+    def test_unknown_target_category_returns_none(self):
+        self.assertIsNone(knowledge.handle("猫是铅笔吗"))
+
+    def test_sun_is_star(self):
+        self.assertEqual(knowledge.handle("太阳是恒星吗"), "是的，太阳是恒星")
+
+    def test_sun_is_celestial_body_through_parent(self):
+        self.assertEqual(knowledge.handle("太阳是天体吗"), "是的，太阳是天体")
+
+    def test_trailing_particle_is_stripped(self):
+        self.assertEqual(knowledge.handle("猫是不是动物吗"), "是的，猫是动物")
+
+    def test_empty_what_is_returns_none(self):
+        self.assertIsNone(knowledge.handle("什么是"))
+
 
 if __name__ == "__main__":
     unittest.main()
