@@ -110,6 +110,21 @@ class TestJiangsuGeo(unittest.TestCase):
     def test_city_belongs_to_jiangsu(self):
         self.assertIn("江苏", jiangsu_geo.handle("苏州属于江苏吗"))
 
+    def test_shi_suffixed_place_compounds(self):
+        for text in [
+            "南京市南站在哪里",
+            "苏州市北站在哪里",
+            "南京市中山陵在哪里",
+            "南京市长江路在哪里",
+            "南京市长江大桥在哪里",
+            "常州市东站在哪里",
+        ]:
+            self.assertIsNone(jiangsu_geo.handle(text), text)
+
+    def test_shi_suffixed_city_still_works(self):
+        self.assertIn("南京", jiangsu_geo.handle("南京市在哪里"))
+        self.assertIn("苏州", jiangsu_geo.handle("苏州市在哪里"))
+
     def test_unknown_returns_none(self):
         self.assertIsNone(jiangsu_geo.handle("火星在哪里"))
         self.assertIsNone(jiangsu_geo.handle("时光机在江苏哪里"))
