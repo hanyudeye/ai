@@ -23,13 +23,25 @@ _WHAT_IS_RE = re.compile(r"^(?:什么是|啥是)\s*(.+?)[?？]?$")
 _COMPARE_RE = re.compile(r"先有|哪个先|哪个早|谁更早|更早|早于|晚于|先后")
 _TIMELINE_RE = re.compile(r"时间线|大事记|科技史|科技发展史|有哪些大事|发展历程")
 _INVENTOR_LOOKUP_RE = re.compile(r"发明了什么|发明了哪些|有什么发明|发明过什么|的发明")
+_COMPOUND_SUFFIXES = set("亭场站线票费卡厂店")
+_INVENTOR_COMPOUNDS = ("诺贝尔",)
+
+
+def _has_event_token(text, name):
+    index = text.find(name)
+    while index != -1:
+        after = text[index + len(name)] if index + len(name) < len(text) else ""
+        if after not in _COMPOUND_SUFFIXES:
+            return True
+        index = text.find(name, index + 1)
+    return False
 
 
 def _event_matches(text):
     matched = []
     for event in _events():
         names = [event["name"], *event.get("aliases", [])]
-        if any(name and name in text for name in names):
+        if any(name and _has_event_token(text, name) for name in names):
             matched.append(event)
     return matched
 
@@ -44,11 +56,13 @@ def _year_text(event):
 
 
 def _inventor_events(text):
+    cleaned = text
+    for compound in _INVENTOR_COMPOUNDS:
+        cleaned = cleaned.replace(compound, "")
     hits = []
     for event in _events():
         inventor = event.get("inventor", "")
-        base = inventor.split("（")[0]
-        if inventor and (inventor in text or (base and base in text)):
+        if inventor and inventor in cleaned:
             hits.append(event)
     return hits
 
@@ -70,10 +84,12 @@ def _timeline():
 
 def handle(text):
     text = text.strip()
+    event = _find_event(text)
 
-    era_reply = _era_reply(text)
-    if era_reply and ("什么" in text or "介绍" in text or "哪" in text or "年代" in text):
-        return era_reply
+    if event and _APPEARANCE_RE.search(text):
+        return f"通常认为是{event['inventor']}（{event['name']}，{_year_text(event)}）。"
+    if event and _YEAR_RE.search(text):
+        return f"{event['name']}：{_year_text(event)}，{event['inventor']}。"
 
     if _INVENTOR_LOOKUP_RE.search(text):
         events = _inventor_events(text)
@@ -82,16 +98,6 @@ def handle(text):
                 f"{event['name']}（{_year_text(event)}）" for event in events
             )
             return f"{events[0]['inventor']} 相关的科技成就有：{parts}。"
-
-    match = _WHAT_IS_RE.fullmatch(text)
-    if match:
-        event = _find_event(match.group(1).strip())
-        if event:
-            return event["desc"]
-        return None
-
-    if _TIMELINE_RE.search(text):
-        return _timeline()
 
     if _COMPARE_RE.search(text):
         events = _event_matches(text)
@@ -108,13 +114,21 @@ def handle(text):
                 f"{late['name']}（{_year_text(late)}）早，{early['name']}更早。"
             )
 
-    event = _find_event(text)
-    if not event:
+    era_reply = _era_reply(text)
+    if era_reply:
+        return era_reply
+
+    if _TIMELINE_RE.search(text):
+        return _timeline()
+
+    match = _WHAT_IS_RE.fullmatch(text)
+    if match:
+        entity_event = _find_event(match.group(1).strip())
+        if entity_event:
+            return entity_event["desc"]
         return None
 
-    if _APPEARANCE_RE.search(text):
-        return f"通常认为是{event['inventor']}（{event['name']}，{_year_text(event)}）。"
-    if _YEAR_RE.search(text):
-        return f"{event['name']}：{_year_text(event)}，{event['inventor']}。"
+    if not event:
+        return None
 
     return f"{event['name']}：{_year_text(event)}，{event['inventor']}。{event['desc']}"
